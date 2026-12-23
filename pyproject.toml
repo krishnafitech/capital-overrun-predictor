@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "capital-overrun-predictor"
-version = "0.1.0"
+version = "0.2.0"
 description = "Rank open capital projects by overrun risk with estimate at completion and a small logistic model"
 readme = "README.md"
 license = {text = "MIT"}
