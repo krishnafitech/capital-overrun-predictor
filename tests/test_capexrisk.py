@@ -59,6 +59,32 @@ def test_holdout_split_is_seeded():
     assert len(ho) == 5 and not set(tr) & set(ho)
 
 
+def _portfolio(n, seed):
+    import random
+    rng = random.Random(seed)
+    rows = []
+    for k in range(n):
+        f = 1 + rng.gauss(0, 0.12)
+        rows.append({"project": f"P{k}", "budget": "1000000", "spend_to_date": str(round(500000 * f * (1 + rng.gauss(0, 0.1)))),
+                     "percent_complete": "50", "months_elapsed": "6", "planned_months": "12",
+                     "change_orders": str(rng.randint(0, 5)), "final_cost": str(round(1000000 * f))})
+    return parse_rows(rows)[0]
+
+
+def test_holdout_is_repeated_and_reports_the_range_and_simple_checks():
+    res = run(_portfolio(40, 3), repeats=8)
+    assert res.holdout_repeats == 8 and res.n_holdout == 10
+    assert res.holdout_min <= res.holdout_accuracy <= res.holdout_max
+    assert res.holdout_max > res.holdout_min          # a single split would hide this spread
+    assert 0 <= res.base_accuracy <= 1 and 0 <= res.eac_rule_accuracy <= 1
+    assert res.model_beats_simple_checks == (res.holdout_accuracy > max(res.base_accuracy, res.eac_rule_accuracy))
+
+
+def test_repeats_must_be_positive():
+    with pytest.raises(ValueError):
+        run(_portfolio(12, 1), repeats=0)
+
+
 def test_bad_rows_and_missing_columns():
     projects, errors = parse_rows([rec("A", "x", 1, 10, 1, 2, 0)])
     assert not projects and "bad number" in errors[0]

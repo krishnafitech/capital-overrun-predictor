@@ -9,7 +9,8 @@ It reads one CSV file that you prepare. It does not connect to any system. Stand
 - Estimate at completion (EAC) = spend to date / percent complete. Below 10 percent complete the ratio is too noisy, so EAC falls back to the larger of budget and spend, and the row says so.
 - Schedule slip ratio = share of planned months used / share of work done. 1.0 means on pace, above 1.0 means behind.
 - A logistic regression written from scratch and trained by gradient descent on completed projects. Label: final cost > budget x 1.05. Features: EAC / budget, slip ratio, change orders. Features are standardised before training.
-- Training accuracy, and accuracy on a seeded holdout of completed projects that the check model did not see.
+- Training accuracy, and accuracy on held-out completed projects that the check model did not see. The holdout split is repeated 20 times (change with `--repeats`) and the average, lowest and highest accuracy are shown, because one split of a small file moves a lot with the seed: on one file of 40 completed projects, single splits gave 70 to 100 percent.
+- Two simpler checks scored on the same held-out projects: always guessing the more common outcome, and the rule "EAC is above budget by more than the tolerance". The summary says whether the model is more accurate than both. In a test on synthetic portfolios the model ranked open projects no better than the EAC ratio until there were about 80 completed projects.
 - For each open project: risk score, EAC overrun in money and percent, and the top reasons (the features pushing the score up most).
 
 ## Install
